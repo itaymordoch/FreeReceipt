@@ -30,16 +30,10 @@ export default function App() {
       <ScrollToTop />
       <Routes>
         <Route path="/settings" element={<SettingsPage onSave={() => setHasSettings(true)} />} />
-        {hasSettings ? (
-          <>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/new" element={<NewReceiptPage />} />
-            <Route path="/receipt/:id" element={<ViewReceiptPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </>
-        ) : (
-          <Route path="*" element={<Navigate to="/settings" replace />} />
-        )}
+        <Route path="/" element={<HomePage hasSettings={hasSettings} />} />
+        <Route path="/new" element={<NewReceiptPage />} />
+        <Route path="/receipt/:id" element={<ViewReceiptPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   )

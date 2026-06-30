@@ -5,7 +5,7 @@ import { exportBatchAsPdf } from '../utils/export'
 import { formatCurrency, formatDate } from '../utils/receipt'
 import type { Receipt, Settings } from '../types'
 
-export default function HomePage() {
+export default function HomePage({ hasSettings = true }: { hasSettings?: boolean }) {
   const navigate = useNavigate()
   const [receipts, setReceipts] = useState<Receipt[]>([])
   const [settings, setSettings] = useState<Settings | null>(null)
@@ -68,6 +68,12 @@ export default function HomePage() {
       )}
 
       <div className="page">
+        {!hasSettings && (
+          <div className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#FFF8EC', borderColor: '#E4C97A' }}>
+            <span style={{ fontSize: '0.9rem', color: '#7A5A00' }}>הגדר את פרטי העסק לפני שמירת קבלות</span>
+            <button className="btn btn-primary" onClick={() => navigate('/settings')} style={{ fontSize: '0.85rem', padding: '6px 12px', flexShrink: 0 }}>הגדרות</button>
+          </div>
+        )}
         {receipts.length === 0 ? (
           <div style={{ textAlign: 'center', color: '#888', marginTop: 60 }}>
             <div style={{ fontSize: '3rem', marginBottom: 12 }}>🧾</div>
@@ -99,7 +105,7 @@ export default function HomePage() {
         )}
       </div>
 
-      {!selectMode && (
+      {!selectMode && hasSettings && (
         <button className="fab" onClick={() => navigate('/new')}>+</button>
       )}
     </div>

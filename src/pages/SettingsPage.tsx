@@ -51,7 +51,7 @@ export default function SettingsPage({ onSave }: Props) {
     <div>
       <div className="page-header">
         {hasExisting && (
-          <button className="btn btn-text" style={{ color: 'white' }} onClick={() => navigate(-1)}>← ביטול</button>
+          <button className="btn btn-text" style={{ color: 'white' }} onClick={() => navigate('/')}>← ביטול</button>
         )}
         <h1>הגדרות עסק</h1>
       </div>
