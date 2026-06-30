@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
-  useEffect(() => {
-    if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+  useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
   }, [pathname])
   return null
