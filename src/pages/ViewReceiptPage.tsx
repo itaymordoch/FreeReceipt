@@ -9,9 +9,15 @@ export default function ViewReceiptPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const previewRef = useRef<HTMLDivElement>(null)
+  const wrapperRef = useRef<HTMLDivElement>(null)
   const [receipt, setReceipt] = useState<Receipt | null>(null)
   const [settings, setSettings] = useState<Settings | null>(null)
   const [sharing, setSharing] = useState(false)
+  const [scale, setScale] = useState(1)
+
+  useEffect(() => {
+    if (wrapperRef.current) setScale(wrapperRef.current.clientWidth / 600)
+  }, [])
 
   useEffect(() => {
     Promise.all([getReceiptById(Number(id)), getSettings()]).then(([r, s]) => {
@@ -60,8 +66,10 @@ export default function ViewReceiptPage() {
           style={{ color: '#d32f2f', border: '1px solid #d32f2f', background: 'white', width: '100%', marginBottom: 16 }}>
           מחק קבלה
         </button>
-        <div style={{ overflowX: 'auto' }}>
-          <ReceiptPreview ref={previewRef} receipt={receipt} settings={settings} />
+        <div ref={wrapperRef} style={{ width: '100%', overflow: 'hidden' }}>
+          <div style={{ zoom: scale, transformOrigin: 'top right' }}>
+            <ReceiptPreview ref={previewRef} receipt={receipt} settings={settings} />
+          </div>
         </div>
       </div>
     </div>
