@@ -4,6 +4,8 @@ import { getSettings, saveSettings } from '../db'
 import SignaturePad from '../components/SignaturePad'
 import type { Settings } from '../types'
 
+const EMPTY_COMMON = Array.from({ length: 4 }, () => ({ name: '', price: undefined as number | undefined }))
+
 const DEFAULT: Settings = {
   businessName: '',
   businessLogo: '',
@@ -12,6 +14,7 @@ const DEFAULT: Settings = {
   businessGovNumber: '',
   signatureDataUrl: '',
   nextReceiptNumber: 1,
+  commonItems: [],
 }
 
 const CROP_SIZE = 240
@@ -149,11 +152,24 @@ export default function SettingsPage({ onSave }: Props) {
   const navigate = useNavigate()
 
   useEffect(() => {
-    getSettings().then(s => { if (s) { setForm(s); setHasExisting(true) } })
+    getSettings().then(s => {
+      if (s) {
+        const merged = [...(s.commonItems ?? []), ...EMPTY_COMMON].slice(0, 4)
+        setForm({ ...s, commonItems: merged })
+        setHasExisting(true)
+      }
+    })
   }, [])
 
   const set = (key: keyof Settings, value: string | number) =>
     setForm(f => ({ ...f, [key]: value }))
+
+  const setCommonItem = (i: number, field: 'name' | 'price', value: string) =>
+    setForm(f => {
+      const items = [...(f.commonItems ?? EMPTY_COMMON)]
+      items[i] = { ...items[i], [field]: field === 'price' ? (value === '' ? undefined : Number(value)) : value }
+      return { ...f, commonItems: items }
+    })
 
   const handleLogoFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -171,7 +187,7 @@ export default function SettingsPage({ onSave }: Props) {
       alert('נדרש שם עסק וחתימה')
       return
     }
-    await saveSettings(form)
+    await saveSettings({ ...form, commonItems: (form.commonItems ?? []).filter(c => c.name.trim()) })
     onSave()
     navigate('/')
   }
@@ -239,6 +255,28 @@ export default function SettingsPage({ onSave }: Props) {
             )}
           </div>
         </div>
+
+        <div className="section-title">פריטים נפוצים (עד 4)</div>
+        {(form.commonItems ?? EMPTY_COMMON).map((item, i) => (
+          <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+            <input
+              className="input"
+              placeholder={`פריט ${i + 1}`}
+              value={item.name}
+              onChange={e => setCommonItem(i, 'name', e.target.value)}
+              style={{ flex: 2, margin: 0 }}
+            />
+            <input
+              className="input"
+              type="number"
+              min={0}
+              placeholder="מחיר"
+              value={item.price ?? ''}
+              onChange={e => setCommonItem(i, 'price', e.target.value)}
+              style={{ flex: 1, margin: 0 }}
+            />
+          </div>
+        ))}
 
         <div className="section-title">חתימה *</div>
         <SignaturePad existing={form.signatureDataUrl} onSave={dataUrl => set('signatureDataUrl', dataUrl)} />

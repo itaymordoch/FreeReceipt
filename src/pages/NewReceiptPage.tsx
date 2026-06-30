@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { saveReceiptAndIncrement } from '../db'
+import { getSettings, saveReceiptAndIncrement } from '../db'
 import LineItemsTable from '../components/LineItemsTable'
 import { computeTotal, today, formatCurrency } from '../utils/receipt'
 import DateSpinner from '../components/DateSpinner'
-import type { LineItem, PaymentMethod, Recipient } from '../types'
+import type { CommonItem, LineItem, PaymentMethod, Recipient } from '../types'
 
 // ponytail: Contact Picker API not in TS lib types
 declare global {
@@ -33,6 +33,20 @@ export default function NewReceiptPage() {
   const [dateOfPayment, setDateOfPayment] = useState('')
   const [dateOfService, setDateOfService] = useState('')
   const [saving, setSaving] = useState(false)
+  const [commonItems, setCommonItems] = useState<CommonItem[]>([])
+
+  useEffect(() => {
+    getSettings().then(s => { if (s?.commonItems?.length) setCommonItems(s.commonItems) })
+  }, [])
+
+  const addCommonItem = (item: CommonItem) =>
+    setItems(prev => {
+      const idx = prev.findIndex(i => i.description === item.name)
+      if (idx !== -1) {
+        return prev.map((i, n) => n === idx ? { ...i, qty: i.qty + 1 } : i)
+      }
+      return [...prev.filter(i => i.description || i.price), { description: item.name, qty: 1, price: item.price ?? 0 }]
+    })
 
   const total = computeTotal(items)
 
@@ -97,6 +111,21 @@ export default function NewReceiptPage() {
             סה"כ: {formatCurrency(total)}
           </div>
         </div>
+        {commonItems.length > 0 && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
+            {commonItems.map((item, i) => (
+              <button
+                key={i}
+                type="button"
+                className="btn"
+                onClick={() => addCommonItem(item)}
+                style={{ fontSize: '0.85rem', padding: '6px 14px' }}
+              >
+                + {item.name}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="section-title">תשלום</div>
         <div className="card">

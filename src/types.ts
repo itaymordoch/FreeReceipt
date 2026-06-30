@@ -26,6 +26,11 @@ export interface Receipt {
   createdAt: number
 }
 
+export interface CommonItem {
+  name: string
+  price?: number
+}
+
 export interface Settings {
   businessName: string
   businessLogo: string
@@ -34,4 +39,5 @@ export interface Settings {
   businessGovNumber: string
   signatureDataUrl: string
   nextReceiptNumber: number
+  commonItems: CommonItem[]
 }
