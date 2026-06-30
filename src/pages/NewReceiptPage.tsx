@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { saveReceiptAndIncrement } from '../db'
 import LineItemsTable from '../components/LineItemsTable'
 import { computeTotal, today, formatCurrency } from '../utils/receipt'
+import DateSpinner from '../components/DateSpinner'
 import type { LineItem, PaymentMethod, Recipient } from '../types'
 
 // ponytail: Contact Picker API not in TS lib types
@@ -114,11 +115,11 @@ export default function NewReceiptPage() {
         <div className="section-title">תאריכים</div>
         <div className="card">
           <label className="label">תאריך הנפקה</label>
-          <input className="input" type="date" value={dateOfIssue} onChange={e => setDateOfIssue(e.target.value)} />
+          <DateSpinner value={dateOfIssue} onChange={setDateOfIssue} />
           <label className="label">תאריך שירות</label>
-          <input className="input" type="date" value={dateOfService} onChange={e => setDateOfService(e.target.value)} />
+          <DateSpinner value={dateOfService} onChange={setDateOfService} optional />
           <label className="label">תאריך תשלום</label>
-          <input className="input" type="date" value={dateOfPayment} onChange={e => setDateOfPayment(e.target.value)} />
+          <DateSpinner value={dateOfPayment} onChange={setDateOfPayment} optional />
         </div>
 
         <button className="btn btn-primary" type="submit" disabled={saving} style={{ width: '100%', marginTop: 8 }}>
