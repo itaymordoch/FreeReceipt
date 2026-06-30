@@ -48,6 +48,22 @@ async function renderToCanvas(receipt: Receipt, settings: Settings): Promise<HTM
   return canvas
 }
 
+export async function shareReceiptAs(
+  receipt: Receipt, settings: Settings, type: 'pdf' | 'image'
+): Promise<void> {
+  const canvas = await renderToCanvas(receipt, settings)
+  let blob: Blob
+  if (type === 'pdf') {
+    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
+    const w = pdf.internal.pageSize.getWidth()
+    pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, w, (canvas.height * w) / canvas.width)
+    blob = pdf.output('blob')
+  } else {
+    blob = await new Promise(resolve => canvas.toBlob(b => resolve(b!), 'image/png'))
+  }
+  await shareOrDownload(blob, `קבלה-${receipt.receiptNumber}.${type === 'pdf' ? 'pdf' : 'png'}`)
+}
+
 export async function exportBatchAsPdf(receipts: Receipt[], settings: Settings): Promise<void> {
   const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
   const w = pdf.internal.pageSize.getWidth()
