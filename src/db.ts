@@ -38,6 +38,10 @@ export async function getReceiptById(id: number): Promise<Receipt | undefined> {
   return (await db()).get('receipts', id)
 }
 
+export async function deleteReceipt(id: number): Promise<void> {
+  await (await db()).delete('receipts', id)
+}
+
 export async function saveReceiptAndIncrement(
   data: Omit<Receipt, 'id' | 'receiptNumber'>
 ): Promise<number> {

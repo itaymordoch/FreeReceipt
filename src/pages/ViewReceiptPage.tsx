@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { getReceiptById, getSettings } from '../db'
+import { getReceiptById, getSettings, deleteReceipt } from '../db'
 import ReceiptPreview from '../components/ReceiptPreview'
 import { exportAsPdf, exportAsImage, shareOrDownload } from '../utils/export'
 import type { Receipt, Settings } from '../types'
@@ -19,6 +19,12 @@ export default function ViewReceiptPage() {
       if (s) setSettings(s)
     })
   }, [id])
+
+  const handleDelete = async () => {
+    if (!receipt || !window.confirm('למחוק קבלה זו?')) return
+    await deleteReceipt(receipt.id!)
+    navigate('/')
+  }
 
   const share = async (type: 'pdf' | 'image') => {
     if (!previewRef.current || !receipt) return
@@ -50,6 +56,10 @@ export default function ViewReceiptPage() {
             שתף כתמונה
           </button>
         </div>
+        <button className="btn" onClick={handleDelete}
+          style={{ color: '#d32f2f', border: '1px solid #d32f2f', background: 'white', width: '100%', marginBottom: 16 }}>
+          מחק קבלה
+        </button>
         <div style={{ overflowX: 'auto' }}>
           <ReceiptPreview ref={previewRef} receipt={receipt} settings={settings} />
         </div>

@@ -18,10 +18,11 @@ interface Props { onSave: () => void }
 
 export default function SettingsPage({ onSave }: Props) {
   const [form, setForm] = useState<Settings>(DEFAULT)
+  const [hasExisting, setHasExisting] = useState(false)
   const navigate = useNavigate()
 
   useEffect(() => {
-    getSettings().then(s => { if (s) setForm(s) })
+    getSettings().then(s => { if (s) { setForm(s); setHasExisting(true) } })
   }, [])
 
   const set = (key: keyof Settings, value: string | number) =>
@@ -49,6 +50,9 @@ export default function SettingsPage({ onSave }: Props) {
   return (
     <div>
       <div className="page-header">
+        {hasExisting && (
+          <button className="btn btn-text" style={{ color: 'white' }} onClick={() => navigate(-1)}>← ביטול</button>
+        )}
         <h1>הגדרות עסק</h1>
       </div>
       <form className="page" onSubmit={handleSubmit}>
