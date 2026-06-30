@@ -94,6 +94,7 @@ function LogoCropper({ src, onConfirm, onCancel }: {
           draggable={false}
           style={{
             position: 'absolute',
+            left: 0, top: 0,
             maxWidth: 'none',
             transformOrigin: 'top left',
             transform: (() => {
