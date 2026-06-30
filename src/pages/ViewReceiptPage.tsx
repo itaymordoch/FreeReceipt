@@ -104,8 +104,9 @@ export default function ViewReceiptPage() {
           <button type="button" className="btn btn-primary" onClick={() => handleShare('pdf')} disabled={sharing} style={{ flex: 1 }}>
             שתף כ-PDF
           </button>
-          <button type="button" className="btn btn-primary" onClick={() => handleShare('image')} disabled={sharing} style={{ flex: 1 }}>
-            שתף כתמונה
+          <button type="button" className="btn" onClick={() => handleShare('image')} disabled={sharing}
+            style={{ flex: 1, background: '#25D366', color: 'white', fontWeight: 700 }}>
+            WhatsApp
           </button>
         </div>
 

@@ -22,10 +22,11 @@ export async function exportAsImage(element: HTMLElement): Promise<Blob> {
   return new Promise(resolve => canvas.toBlob(b => resolve(b!), 'image/png'))
 }
 
-export async function shareOrDownload(blob: Blob, filename: string): Promise<void> {
+export async function shareOrDownload(blob: Blob, filename: string, text?: string): Promise<void> {
   const file = new File([blob], filename, { type: blob.type })
-  if ('canShare' in navigator && (navigator as Navigator & { canShare: (data?: ShareData) => boolean }).canShare({ files: [file] })) {
-    await navigator.share({ files: [file], title: 'קבלה' })
+  const canShare = 'canShare' in navigator && (navigator as Navigator & { canShare: (data?: ShareData) => boolean }).canShare({ files: [file] })
+  if (canShare) {
+    await navigator.share({ files: [file], title: 'קבלה', ...(text ? { text } : {}) })
   } else {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
@@ -61,7 +62,9 @@ export async function shareReceiptAs(
   } else {
     blob = await new Promise(resolve => canvas.toBlob(b => resolve(b!), 'image/png'))
   }
-  await shareOrDownload(blob, `קבלה-${receipt.receiptNumber}.${type === 'pdf' ? 'pdf' : 'png'}`)
+  const filename = `קבלה-${receipt.receiptNumber}.${type === 'pdf' ? 'pdf' : 'png'}`
+  const text = type === 'image' ? `קבלה מספר ${receipt.receiptNumber}` : undefined
+  await shareOrDownload(blob, filename, text)
 }
 
 export async function exportBatchAsPdf(receipts: Receipt[], settings: Settings): Promise<void> {
