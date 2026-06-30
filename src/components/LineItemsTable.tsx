@@ -31,10 +31,10 @@ export default function LineItemsTable({ items, onChange }: Props) {
                 <input className="input" value={item.description} onChange={e => update(i, 'description', e.target.value)} placeholder="תיאור" style={{ padding: '6px 8px' }} />
               </td>
               <td style={{ paddingLeft: 4 }}>
-                <input className="input" type="number" min={0} value={item.qty} onChange={e => update(i, 'qty', e.target.value)} style={{ padding: '6px 8px' }} />
+                <input className="input" type="number" min={0} value={item.qty} onChange={e => update(i, 'qty', e.target.value)} onFocus={e => e.target.select()} style={{ padding: '6px 8px' }} />
               </td>
               <td style={{ paddingLeft: 4 }}>
-                <input className="input" type="number" min={0} step="0.01" value={item.price} onChange={e => update(i, 'price', e.target.value)} style={{ padding: '6px 8px' }} />
+                <input className="input" type="number" min={0} step="0.01" value={item.price} onChange={e => update(i, 'price', e.target.value)} onFocus={e => e.target.select()} style={{ padding: '6px 8px' }} />
               </td>
               <td>
                 {items.length > 1 && (
