@@ -7,7 +7,11 @@ html {
   color: #1C2B3A;
 }
 
-body { min-height: 100vh; }
+body {
+  min-height: 100vh;
+  /* prevents iOS rubber-band scroll when content fits in viewport */
+  overscroll-behavior: none;
+}
 
 input, select, textarea, button { font-family: inherit; font-size: inherit; }
 
