@@ -72,8 +72,9 @@ function PickerColumn({ items, index, onChange }: {
       <div ref={ref} onScroll={onScroll} style={{
         height: '100%', overflowY: 'scroll', scrollSnapType: 'y mandatory',
         overscrollBehavior: 'contain', scrollbarWidth: 'none',
-        paddingTop: ITEM_H * 2, paddingBottom: ITEM_H * 2,
       }}>
+        {/* spacers allow first/last item to reach center without being snap points */}
+        <div style={{ height: ITEM_H * 2, flexShrink: 0 }} />
         {items.map((label, i) => (
           <div key={i} onClick={() => { onChange(i); ref.current?.scrollTo({ top: i * ITEM_H, behavior: 'smooth' }) }}
             style={{
@@ -87,6 +88,7 @@ function PickerColumn({ items, index, onChange }: {
             {label}
           </div>
         ))}
+        <div style={{ height: ITEM_H * 2, flexShrink: 0 }} />
       </div>
     </div>
   )
