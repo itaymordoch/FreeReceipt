@@ -1,3 +1,59 @@
+import { useEffect, useRef, useState } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
+import { getReceiptById, getSettings } from '../db'
+import ReceiptPreview from '../components/ReceiptPreview'
+import { exportAsPdf, exportAsImage, shareOrDownload } from '../utils/export'
+import type { Receipt, Settings } from '../types'
+
 export default function ViewReceiptPage() {
-  return <div className="page"><h2>צפייה בקבלה</h2></div>
+  const { id } = useParams<{ id: string }>()
+  const navigate = useNavigate()
+  const previewRef = useRef<HTMLDivElement>(null)
+  const [receipt, setReceipt] = useState<Receipt | null>(null)
+  const [settings, setSettings] = useState<Settings | null>(null)
+  const [sharing, setSharing] = useState(false)
+
+  useEffect(() => {
+    Promise.all([getReceiptById(Number(id)), getSettings()]).then(([r, s]) => {
+      if (r) setReceipt(r)
+      if (s) setSettings(s)
+    })
+  }, [id])
+
+  const share = async (type: 'pdf' | 'image') => {
+    if (!previewRef.current || !receipt) return
+    setSharing(true)
+    try {
+      const blob = type === 'pdf'
+        ? await exportAsPdf(previewRef.current)
+        : await exportAsImage(previewRef.current)
+      await shareOrDownload(blob, `קבלה-${receipt.receiptNumber}.${type === 'pdf' ? 'pdf' : 'png'}`)
+    } finally {
+      setSharing(false)
+    }
+  }
+
+  if (!receipt || !settings) return <div className="loading">טוען...</div>
+
+  return (
+    <div>
+      <div className="page-header">
+        <button className="btn btn-text" style={{ color: 'white' }} onClick={() => navigate('/')}>← בית</button>
+        <h1>קבלה #{receipt.receiptNumber}</h1>
+      </div>
+      <div style={{ padding: 16 }}>
+        <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+          <button className="btn btn-primary" onClick={() => share('pdf')} disabled={sharing} style={{ flex: 1 }}>
+            שתף כ-PDF
+          </button>
+          <button className="btn btn-primary" onClick={() => share('image')} disabled={sharing} style={{ flex: 1 }}>
+            שתף כתמונה
+          </button>
+        </div>
+        <div style={{ overflowX: 'auto' }}>
+          <ReceiptPreview ref={previewRef} receipt={receipt} settings={settings} />
+        </div>
+      </div>
+    </div>
+  )
 }
