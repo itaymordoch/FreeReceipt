@@ -13,7 +13,6 @@ const DEFAULT: Settings = {
   businessAddress: '',
   businessGovNumber: '',
   signatureDataUrl: '',
-  nextReceiptNumber: 1,
   commonItems: [],
 }
 

@@ -50,15 +50,8 @@ export async function saveReceiptAndIncrement(
   data: Omit<Receipt, 'id' | 'receiptNumber'>
 ): Promise<number> {
   const d = await db()
-  const settings = await d.get('settings', 'config')
-  if (!settings) throw new Error('Settings missing')
-  const receiptNumber = settings.nextReceiptNumber
-  const tx = d.transaction(['receipts', 'settings'], 'readwrite')
-  const id = await tx.objectStore('receipts').add({ ...data, receiptNumber } as Receipt)
-  await tx.objectStore('settings').put(
-    { ...settings, nextReceiptNumber: receiptNumber + 1 },
-    'config'
-  )
-  await tx.done
+  const existing = await d.getAll('receipts')
+  const receiptNumber = existing.reduce((max, r) => Math.max(max, r.receiptNumber), 0) + 1
+  const id = await d.add('receipts', { ...data, receiptNumber } as Receipt)
   return id as number
 }

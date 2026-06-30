@@ -66,6 +66,30 @@ input, select, textarea, button { font-family: inherit; font-size: inherit; }
   box-shadow: 0 0 0 3px rgba(28, 43, 58, 0.1);
 }
 
+.filter-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+.filter-row .input { width: auto; flex: 1 1 140px; min-width: 0; }
+
+.select {
+  flex: 0 0 auto;
+  padding: 10px 14px;
+  border: 1px solid #D9D1C4;
+  border-radius: 8px;
+  background: #FFFEFB;
+  color: #1C2B3A;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.select:focus {
+  outline: none;
+  border-color: #1C2B3A;
+  box-shadow: 0 0 0 3px rgba(28, 43, 58, 0.1);
+}
+
 .label {
   display: block;
   font-size: 0.8rem;

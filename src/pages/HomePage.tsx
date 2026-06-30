@@ -5,6 +5,11 @@ import { exportBatchAsPdf } from '../utils/export'
 import { formatCurrency, formatDate } from '../utils/receipt'
 import type { Receipt, Settings } from '../types'
 
+const hebrewMonths = [
+  'ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני',
+  'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר',
+]
+
 export default function HomePage({ hasSettings = true }: { hasSettings?: boolean }) {
   const navigate = useNavigate()
   const [receipts, setReceipts] = useState<Receipt[]>([])
@@ -27,8 +32,23 @@ export default function HomePage({ hasSettings = true }: { hasSettings?: boolean
       return next
     })
 
-  const allSelected = receipts.length > 0 && selected.size === receipts.length
-  const toggleAll = () => setSelected(allSelected ? new Set() : new Set(receipts.map(r => r.id!)))
+  const [search, setSearch] = useState('')
+  const [yearFilter, setYearFilter] = useState('')
+  const [monthFilter, setMonthFilter] = useState('')
+
+  const years = [...new Set(receipts.map(r => r.dateOfIssue.slice(0, 4)))].sort().reverse()
+
+  const filteredReceipts = receipts.filter(r =>
+    r.recipient.name.toLowerCase().includes(search.toLowerCase()) &&
+    (!yearFilter || r.dateOfIssue.slice(0, 4) === yearFilter) &&
+    (!monthFilter || r.dateOfIssue.slice(5, 7) === monthFilter)
+  )
+
+  const totalIncome = filteredReceipts.reduce((sum, r) => sum + r.totalPrice, 0)
+  const totalClients = new Set(filteredReceipts.map(r => r.recipient.name.trim())).size
+
+  const allSelected = filteredReceipts.length > 0 && filteredReceipts.every(r => selected.has(r.id!))
+  const toggleAll = () => setSelected(allSelected ? new Set() : new Set(filteredReceipts.map(r => r.id!)))
 
   const handleBatchExport = async () => {
     if (!settings || selected.size === 0) return
@@ -68,6 +88,35 @@ export default function HomePage({ hasSettings = true }: { hasSettings?: boolean
       )}
 
       <div className="page">
+        {receipts.length > 0 && (
+          <div className="card" style={{ display: 'flex', justifyContent: 'space-around', textAlign: 'center' }}>
+            <div>
+              <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#1a73e8' }}>{formatCurrency(totalIncome)}</div>
+              <div style={{ fontSize: '0.8rem', color: '#555' }}>הכנסות</div>
+            </div>
+            <div>
+              <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#1a73e8' }}>{totalClients}</div>
+              <div style={{ fontSize: '0.8rem', color: '#555' }}>לקוחות</div>
+            </div>
+          </div>
+        )}
+        {receipts.length > 0 && (
+          <div className="card filter-row">
+            <input className="input" type="text" placeholder="חיפוש לפי שם לקוח" value={search}
+              onChange={e => setSearch(e.target.value)} />
+            <select className="select" value={monthFilter} onChange={e => setMonthFilter(e.target.value)}>
+              <option value="">כל החודשים</option>
+              {hebrewMonths.map((name, i) => {
+                const m = String(i + 1).padStart(2, '0')
+                return <option key={m} value={m}>{name}</option>
+              })}
+            </select>
+            <select className="select" value={yearFilter} onChange={e => setYearFilter(e.target.value)}>
+              <option value="">כל השנים</option>
+              {years.map(y => <option key={y} value={y}>{y}</option>)}
+            </select>
+          </div>
+        )}
         {!hasSettings && (
           <div className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#FFF8EC', borderColor: '#E4C97A' }}>
             <span style={{ fontSize: '0.9rem', color: '#7A5A00' }}>הגדר את פרטי העסק לפני שמירת קבלות</span>
@@ -80,8 +129,10 @@ export default function HomePage({ hasSettings = true }: { hasSettings?: boolean
             <div>אין קבלות עדיין</div>
             <div style={{ fontSize: '0.9rem', marginTop: 4 }}>לחץ + כדי ליצור קבלה חדשה</div>
           </div>
+        ) : filteredReceipts.length === 0 ? (
+          <div style={{ textAlign: 'center', color: '#888', marginTop: 60 }}>אין תוצאות</div>
         ) : (
-          receipts.map(r => (
+          filteredReceipts.map(r => (
             <div key={r.id} className="card"
               style={{
                 cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12,

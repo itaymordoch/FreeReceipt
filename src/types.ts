@@ -38,6 +38,5 @@ export interface Settings {
   businessAddress: string
   businessGovNumber: string
   signatureDataUrl: string
-  nextReceiptNumber: number
   commonItems: CommonItem[]
 }
