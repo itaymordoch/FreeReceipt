@@ -31,7 +31,7 @@ export async function saveSettings(s: Settings): Promise<void> {
 
 export async function getAllReceipts(): Promise<Receipt[]> {
   const all = await (await db()).getAll('receipts')
-  return all.sort((a, b) => b.createdAt - a.createdAt)
+  return all.sort((a, b) => b.dateOfService.localeCompare(a.dateOfService))
 }
 
 export async function getReceiptById(id: number): Promise<Receipt | undefined> {
@@ -46,12 +46,21 @@ export async function deleteReceipt(id: number): Promise<void> {
   await (await db()).delete('receipts', id)
 }
 
+export function nextReceiptNumber(existing: Receipt[], dateOfIssue: string): number {
+  const yearMonth = dateOfIssue.slice(0, 7) // "YYYY-MM"
+  const prefix = `${yearMonth.slice(2, 4)}${yearMonth.slice(5, 7)}`
+  const thisMonth = existing.filter(r => r.dateOfIssue.slice(0, 7) === yearMonth)
+  if (thisMonth.length === 0) return Number(`${prefix}1`)
+  const lastIndex = Math.max(...thisMonth.map(r => Number(String(r.receiptNumber).slice(4))))
+  return Number(`${prefix}${lastIndex + 1}`)
+}
+
 export async function saveReceiptAndIncrement(
   data: Omit<Receipt, 'id' | 'receiptNumber'>
 ): Promise<number> {
   const d = await db()
   const existing = await d.getAll('receipts')
-  const receiptNumber = existing.reduce((max, r) => Math.max(max, r.receiptNumber), 0) + 1
+  const receiptNumber = nextReceiptNumber(existing, data.dateOfIssue)
   const id = await d.add('receipts', { ...data, receiptNumber } as Receipt)
   return id as number
 }

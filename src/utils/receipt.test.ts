@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { computeTotal, formatCurrency, formatDate, today } from './receipt'
+import { computeTotal, formatCurrency, formatDate, formatDateShort, today } from './receipt'
 
 describe('computeTotal', () => {
   it('sums qty × price', () => {
@@ -28,6 +28,15 @@ describe('formatDate', () => {
   })
   it('returns a non-empty string for a valid ISO date', () => {
     expect(formatDate('2026-06-30').length).toBeGreaterThan(0)
+  })
+})
+
+describe('formatDateShort', () => {
+  it('returns empty string for empty input', () => {
+    expect(formatDateShort('')).toBe('')
+  })
+  it('formats as dd-mm-yy', () => {
+    expect(formatDateShort('2026-02-05')).toBe('05-02-26')
   })
 })
 

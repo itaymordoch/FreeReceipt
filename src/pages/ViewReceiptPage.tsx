@@ -22,6 +22,7 @@ const PAYMENT_OPTIONS: { value: PaymentMethod; label: string }[] = [
   { value: "cash", label: "מזומן" },
   { value: "cc", label: "כרטיס אשראי" },
   { value: "bit", label: "ביט" },
+  { value: "paybox", label: "פייבוקס" },
   { value: "check", label: "המחאה" },
   { value: "wire", label: "העברה בנקאית" },
 ];
@@ -244,7 +245,6 @@ export default function ViewReceiptPage() {
           <DateSpinner
             value={dateOfService}
             onChange={setDateOfService}
-            optional
           />
           <label className="label">תאריך תשלום</label>
           <DateSpinner

@@ -7,6 +7,7 @@ const PAYMENT_LABELS: Record<string, string> = {
   cash: 'מזומן',
   cc: 'כרטיס אשראי',
   bit: 'ביט',
+  paybox: 'פייבוקס',
   check: 'המחאה',
   wire: 'העברה בנקאית',
 }
@@ -34,7 +35,7 @@ const ReceiptPreview = React.forwardRef<HTMLDivElement, Props>(({ receipt, setti
 
     <div className="receipt-meta">
       <span>תאריך הנפקה: {formatDate(receipt.dateOfIssue)}</span>
-      <span>קבלה מספר: {receipt.receiptNumber}</span>
+      <span>{receipt.receiptNumber}</span>
     </div>
 
     <hr className="receipt-divider" />

@@ -1,4 +1,4 @@
-export type PaymentMethod = 'cash' | 'cc' | 'bit' | 'check' | 'wire'
+export type PaymentMethod = 'cash' | 'cc' | 'bit' | 'paybox' | 'check' | 'wire'
 
 export interface LineItem {
   description: string

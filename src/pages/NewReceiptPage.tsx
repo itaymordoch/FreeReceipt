@@ -19,6 +19,7 @@ const PAYMENT_OPTIONS: { value: PaymentMethod; label: string }[] = [
   { value: 'cash', label: 'מזומן' },
   { value: 'cc', label: 'כרטיס אשראי' },
   { value: 'bit', label: 'ביט' },
+  { value: 'paybox', label: 'פייבוקס' },
   { value: 'check', label: 'המחאה' },
   { value: 'wire', label: 'העברה בנקאית' },
 ]
@@ -31,7 +32,7 @@ export default function NewReceiptPage() {
   const [checkNumber, setCheckNumber] = useState('')
   const [dateOfIssue, setDateOfIssue] = useState(today())
   const [dateOfPayment, setDateOfPayment] = useState('')
-  const [dateOfService, setDateOfService] = useState('')
+  const [dateOfService, setDateOfService] = useState(today())
   const [saving, setSaving] = useState(false)
   const [commonItems, setCommonItems] = useState<CommonItem[]>([])
 
@@ -146,7 +147,7 @@ export default function NewReceiptPage() {
           <label className="label">תאריך הנפקה</label>
           <DateSpinner value={dateOfIssue} onChange={setDateOfIssue} />
           <label className="label">תאריך שירות</label>
-          <DateSpinner value={dateOfService} onChange={setDateOfService} optional />
+          <DateSpinner value={dateOfService} onChange={setDateOfService} />
           <label className="label">תאריך תשלום</label>
           <DateSpinner value={dateOfPayment} onChange={setDateOfPayment} optional />
         </div>
